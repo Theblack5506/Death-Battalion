@@ -1,0 +1,106 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Death Battalion | Team Arena</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08131c;color:white;font:14px Arial,sans-serif;user-select:none}canvas,#touch{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#world{pointer-events:none}form{position:relative;min-height:100dvh;background:linear-gradient(90deg,#060e16ed,#07152044),linear-gradient(0deg,#050d15 0%,transparent 100%),url(assets/hangar.jpg) center/cover;display:flex;flex-direction:column;justify-content:center;padding:3vh max(5vw,env(safe-area-inset-left));gap:clamp(7px,2vh,22px)}
+h1{font:italic 1000 min(9.5vw,9vh,105px)/.9 Arial;letter-spacing:-.065em;margin:0}b,label,small{font:bold 12px monospace;color:#94ebff;letter-spacing:1px}p{margin:0;color:#c7d6e0}#roster{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:960px}button,input{border:1px solid #ffffff55;color:white;background:#0b1926db;border-radius:4px;padding:12px;font:bold 15px Arial;min-width:0}button{cursor:pointer}#roster button{padding:3px 0 6px;font: bold clamp(9px,1.3vw,14px) Arial;border-bottom:3px solid var(--tone);overflow:hidden}#roster button[aria-pressed=true]{background:#276783bb;outline:2px solid #b9f2ff}button:disabled{opacity:.45}#roster img{width:100%;height:clamp(62px,21vh,205px);object-fit:contain;display:block;margin:auto}#join{background:#ffb541;color:#161c22;border:none;padding-inline:24px}section{display:flex;gap:8px}input{width:195px}#touch{pointer-events:none}#touch button,#pad{touch-action:none;pointer-events:auto;position:absolute;bottom:12%;width:96px;height:96px;border-radius:50%;right:6%;background:#16252b77;color:white;border:2px solid #fff9}#fire{box-shadow:inset 0 0 0 6px #ffffff28}#fire:active{background:#e66233aa}#pad{left:6%;display:grid;place-items:center}i{background:#ffffffbb;width:34px;height:34px;border-radius:50%}[hidden]{display:none!important}
+@media(orientation:portrait){#roster{grid-template-columns:repeat(4,1fr)}#roster img{height:15vh}}
+@media(max-height:450px){form{gap:6px;padding-block:8px}h1{font-size:min(9.5vw,38px)}p,b,label,small{font-size:11px}input,#join{padding:9px}}
+#touch #swap{bottom:8px;left:50%;transform:translateX(-50%);border-radius:6px;width:137px;height:36px;padding:0;font:700 13px monospace;background:#08121dd9;color:#ffce79;border:1px solid #ffd183}#touch #swap:active{background:#72451a}
+#touch .skill{position:absolute;width:60px;height:60px;padding:0;display:grid;place-content:center;justify-items:center;gap:3px;background:#071727ad;font:700 10px Arial;border:1px solid #bdd7ecaa;box-shadow:inset 0 0 0 3px #ffffff15}
+.skill svg{pointer-events:none;width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#touch #shield{right:calc(6% + 102px);bottom:17%;color:#81edff;border-color:#81edff}
+#touch #aim{right:calc(6% + 14px);bottom:calc(12% + 104px)}
+#touch #dash{left:calc(6% + 91px);bottom:calc(12% + 85px)}
+#touch .skill.live,#touch .skill[aria-pressed=true],#touch .skill:active{background:#007797da;opacity:1;color:white}
+#pad:before{content:'↑ SPRINT';position:absolute;top:-24px;color:white;font:bold 11px monospace;text-shadow:0 1px 3px black}
+#pad.fast{border-color:#ffcd71;background:#eba12842}#pad.fast:before{color:#ffcc73}
+#touch #fire{background:#9a412a75;border-color:#ffc99d}
+#touch #fire:active{background:#ff692988}
+@media(max-height:340px){#touch #aim{bottom:calc(12% + 99px)}}
+#touch .move{width:54px;height:54px;font-size:9px;background:#0a1729b5}
+#touch #jump{right:calc(6% + 85px);bottom:calc(12% + 105px)}
+#touch #crouch{right:calc(6% + 151px);bottom:calc(12% + 85px)}
+#touch #left,#touch #right{top:18px;bottom:auto}
+#touch #left{left:22%}#touch #right{right:22%}
+#touch .move[aria-pressed=true]{background:#087f9d;color:white;border-color:#99f8ff}
+@media(max-width:680px){#touch #left{left:19%}#touch #right{right:19%}}
+@media(orientation:portrait){#touch #left,#touch #right{top:23%}#touch #crouch{bottom:calc(12% + 166px);right:6%}#touch #dash{left:6%;bottom:calc(12% + 137px)}}
+#touch #jump.live{background:#b36b13e0;color:white;border-color:#ffdf84;box-shadow:0 0 12px #ffca5266}
+#touch #frag{left:calc(6% + 107px);bottom:13%;color:#ffcd7c;border-color:#ffc077}
+@media(orientation:portrait){#touch #frag{left:6%;bottom:calc(12% + 205px)}}
+#touch #reload{bottom:8px;left:calc(50% + 74px);width:90px;height:36px;border-radius:6px;background:#071421e6;color:#effaff;padding:0;font:bold 13px monospace;border:1px solid #b1bfc9}
+#touch #reload.low{color:#ffb440;border-color:currentColor}
+#touch #fireLeft{left:5%;top:31%;width:56px;height:56px;background:#582c1d91;border-color:#ffcc9e;font-size:11px;padding:0}
+#touch #fireLeft:active{background:#fd804477}
+@media(max-width:690px){#touch #reload{width:73px;left:calc(50% + 64px)}#touch #swap{width:117px}}
+@media(orientation:portrait){#touch #fireLeft{top:37%}#touch #swap,#touch #reload{bottom:43px}}
+#preferences{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;color:#ddecf7}
+#preferences label{display:flex;align-items:center;gap:6px;font:600 12px Arial;color:inherit;letter-spacing:0}
+#preferences select{color:white;background:#102433;border:1px solid #97b1c56e;border-radius:4px;padding:7px;font:600 12px Arial}
+#preferences input{width:16px;height:16px;accent-color:#ffb541}
+#matchTools{position:fixed;inset:0;pointer-events:none;touch-action:none}
+#scoresTap{position:absolute;top:0;left:50%;transform:translateX(-50%);width:24%;height:14%;pointer-events:auto;background:transparent;border:0}
+#panel{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,91vw);max-height:94dvh;overflow:auto;background:#081523f7;border:1px solid #8299ad88;padding:14px;box-shadow:0 12px 80px #010912aa;border-radius:9px}
+#panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#panel button{font-size:13px;padding:10px}
+#panel main{display:grid;grid-template-columns:1fr 1fr;gap:8px}#panel main button{text-align:left;display:flex;justify-content:space-between;gap:6px}
+#panel main button[aria-pressed=true]{background:#72461f;border-color:#ffc05d}
+#panel strong{font:700 12px monospace;color:#ffcd75}
+#panel article{min-width:0}#panel h3{font:700 13px monospace;margin:0 0 5px;padding:8px;background:#145a91}
+#panel article+article h3{background:#9e352b}
+#panel p{padding:8px 4px;display:flex;justify-content:space-between;gap:5px;font:13px monospace;border-bottom:1px solid #ffffff18}
+#panel p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#panel p.mine span{color:#ffc05d}
+@media(max-height:420px){form{gap:4px}#roster img{height:17vh}#preferences select{padding:5px}}
+@media(max-width:580px){#panel main{gap:4px}#panel main button{font-size:11px;padding:8px}#panel p{font-size:11px}}
+#invite{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#showQR,#joinCode button,#network{font:600 13px Arial;padding:9px 13px;color:white;background:#112739;border:1px solid #92c3d578;border-radius:5px}
+#joinCode{background:#091826;color:white;border:1px solid #5a7a8b;border-radius:12px;text-align:center;max-height:95dvh;padding:15px;width:min(400px,94vw)}
+#joinCode::backdrop{background:#010b15dc}
+#joinCode img{display:block;width:min(265px,52vh);height:auto;margin:12px auto;image-rendering:pixelated}
+#joinCode p{margin:8px 0}#network{max-width:100%}
+#panel main.loadout{grid-template-columns:repeat(3,1fr);gap:6px}
+#panel main.loadout button{display:grid;gap:4px;justify-content:stretch;background:#132638;border:1px solid #415771}
+#panel main.loadout button[aria-pressed=true]{background:#613e1c;border-color:#ffbe5a}
+#panel main.loadout small{font:11px monospace;color:#bfd4e3;letter-spacing:0}
+@media(max-height:390px){#panel main.loadout button{padding:6px}#panel{padding:9px}}
+@media(max-width:490px){#panel main.loadout{grid-template-columns:1fr 1fr}}
+@media(max-height:430px){#preferences{gap:4px 8px}#preferences select{font-size:11px;padding:4px}#preferences label{font-size:11px;gap:4px}}
+@media(max-height:355px){#preferences{gap:3px 5px}form{gap:3px}#roster img{height:14vh}}
+#touch .aid{position:absolute;bottom:5px;width:66px;height:39px;padding:0;border-radius:7px;border:1px solid #65e3b5;background:#072827ed;color:#aeffdd;font:bold 11px monospace;line-height:15px;white-space:pre}
+#touch .aid:disabled{opacity:.68}
+#touch .aid.live{color:#06271f;background:#8dffcf}
+#touch #bandage{left:110px}#touch #medkit{left:180px}
+@media(max-width:625px){#touch .aid{width:52px;font-size:10px}#touch #bandage{left:99px}#touch #medkit{left:154px}}
+</style>
+<canvas id=world></canvas><canvas id=hud></canvas><form><b id=statusText>LOCAL NETWORK</b><h1>DEATH BATTALION</h1><p><span id=mapName>PORT 07</span> &nbsp; / &nbsp; <span id=ruleHint>Team Deathmatch / First to 40 kills</span></p>
+<label>CHOOSE YOUR OPERATOR</label><div id=roster></div>
+<div id=preferences>
+<label>Mode <select id=rules><option value=tdm>Deathmatch</option><option value=control>Control</option></select></label>
+<label><input type=checkbox id=fill checked>Fill teams with bots</label>
+<label>Preferred gun <select id=starter></select></label>
+<label>Graphics <select id=quality><option value="auto">Auto</option><option value="fast">Smooth</option><option value="hd">High</option></select></label>
+<label>Aim speed <select id=sensitivity><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.4">Fast</option></select></label>
+</div>
+<section><input aria-label=Callsign id=nick maxlength=14 placeholder="Callsign" autocomplete=off><button id=join disabled>DEPLOY →</button></section>
+<p id=help>WASD move &middot; Shift sprint &middot; Space jump / climb / vault &middot; C crouch / sprint + C slide &middot; Q/E peek<br>F dash &middot; G shield &middot; Right click aim &middot; B armory / 1-9 take gun at base &middot; Tab scores &middot; H bandage / J medkit &middot; X reload &middot; R grenade &middot; L leave</p><div id=invite><button id=showQR type=button disabled>Show join QR</button><small id=links></small></div></form>
+<dialog id=joinCode aria-label="Join game"><b>JOIN DEATH BATTALION</b><p>Connect to the same Wi-Fi or hotspot, then scan.</p>
+<img id=code alt="Game address QR code"><select id=network aria-label="Host address"></select> <button id=doneQR>Done</button></dialog>
+<div id=touch hidden>
+<button id=bandage class=aid aria-label="Bandage, restore 30 HP in 2 seconds"></button>
+<button id=medkit class=aid aria-label="Medkit, full health in 5 seconds"></button>
+<button id=reload aria-label="Reload weapon">30 / 30</button>
+<button id=fireLeft aria-label="Fire with left thumb">FIRE</button>
+<button class=skill id=frag aria-label="Throw frag grenade"><svg viewBox="0 0 24 24"><path d="M8 7h8l4 6-1 6-4 3H9l-4-3-1-6Z M9 7V3h6v4 M14 3h5l3 6 M5 13h14 M6 17h12 M12 8v13"/></svg><span>FRAG 2</span></button>
+<button id="right" class="skill move"><svg viewBox="0 0 24 24"><path d="M7 21V4 M12 7l5 4-5 4 M17 11h-7"/></svg>PEEK R</button>
+<button id="left" class="skill move"><svg viewBox="0 0 24 24"><path d="M17 21V4 M12 7l-5 4 5 4 M7 11h7"/></svg>PEEK L</button>
+<button id="crouch" class="skill move"><svg viewBox="0 0 24 24"><path d="M5 20h14 M7 17l5-5 6 3 M12 12l-3-5 6 2 M10 3h2"/></svg>CROUCH</button>
+<button id="jump" class="skill move"><svg viewBox="0 0 24 24"><path d="M12 21V4 M5 11l7-7 7 7 M4 21h16"/></svg>JUMP</button>
+<button class=skill id=shield aria-label="Activate shield"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6Z M12 7v10 M7 12h10"/></svg><span>SHIELD</span></button>
+<button class=skill id=aim aria-label="Toggle precision aim" aria-pressed=false><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg><span>AIM</span></button>
+<button class=skill id=dash aria-label="Dash"><svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg><span>DASH</span></button><button id=swap aria-label="Team armory">RIFLE &#8644;</button><div id=pad><i></i></div><button id=fire>FIRE</button><button id=leave style="top:12px;right:12px;height:36px;width:70px;font-size:12px;padding:0;border-radius:5px">LEAVE</button></div>
+<div id=matchTools hidden>
+<button id=scoresTap aria-label="Open scoreboard"></button>
+<div id=panel role=dialog aria-label="Match controls" hidden><header><b id=panelTitle></b><button id=closePanel>BACK</button></header><main></main></div>
+</div>
+<script src="/assets/three.js"></script><script src="/assets/rig.js"></script><script src="/assets/graphics.js"></script><script src="/assets/arena.js"></script><script src="/assets/ordnance.js"></script><script src="/assets/harbor.js"></script><script src="/assets/combat.js"></script><script src="/assets/qrcode.js"></script><script src="/assets/match.js"></script><script src="/assets/objective.js"></script><script src="/assets/game.js"></script></html>
+
+
